@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marginalkalkylator – Matteklassen</title>
+<style>
+  :root{
+    --text-primary:#1a1a1a;
+    --text-secondary:#6b6b6b;
+    --text-muted:#9a9a9a;
+    --text-success:#15803d;
+    --text-danger:#b91c1c;
+    --bg-success:#dcfce7;
+    --bg-danger:#fee2e2;
+    --surface-1:#f4f4f5;
+    --border:#e4e4e7;
+    --radius:10px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  body{
+    margin:0;
+    padding:20px;
+    background:#ffffff;
+    color:var(--text-primary);
+    display:flex;
+    justify-content:center;
+  }
+  h1{
+    font-size:18px;
+    font-weight:600;
+    margin:0 0 16px;
+  }
+  input[type="number"]{
+    font-size:15px;
+    padding:8px 10px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    box-sizing:border-box;
+  }
+  label{ font-family:inherit; }
+</style>
+</head>
+<body>
+
+<div style="max-width:640px;width:100%;">
+<h1>Marginalkalkylator – Matteklassen</h1>
+
+<div style="display:flex;flex-direction:column;gap:14px;">
+
+  <div>
+    <label style="font-size:13px;color:var(--text-secondary);display:block;margin-bottom:4px;">Kundpris (kr/timme, inkl. moms)</label>
+    <input type="number" id="kundpris" value="500" step="1" style="width:100%;">
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:10px;background:var(--surface-1);border-radius:var(--radius);padding:12px 14px;">
+    <p style="font-size:13px;font-weight:500;color:var(--text-primary);margin:0;">Lärarlön</p>
+
+    <div>
+      <label style="font-size:13px;color:var(--text-secondary);display:block;margin-bottom:4px;">Timlön (kr/timme, inkl. semesterersättning)</label>
+      <input type="number" id="timlon" value="179.20" step="1" style="width:100%;">
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <input type="checkbox" id="chk-semester" checked>
+        <label for="chk-semester" style="font-size:14px;">Semesterersättning ingår i timlönen ovan</label>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <input type="number" id="semester" value="12" step="0.1" style="width:64px;">
+        <span style="font-size:13px;color:var(--text-secondary);">%</span>
+      </div>
+    </div>
+
+    <div style="border-top:0.5px solid var(--border);padding-top:8px;display:flex;align-items:baseline;justify-content:space-between;">
+      <span style="font-size:13px;color:var(--text-secondary);">Grundlön (utan semesterersättning)</span>
+      <span style="font-size:15px;font-weight:500;" id="out-grundlon">–</span>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:10px;background:var(--surface-1);border-radius:var(--radius);padding:12px 14px;">
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <input type="checkbox" id="chk-moms" checked>
+        <label for="chk-moms" style="font-size:14px;">Dra av moms från kundpris</label>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <input type="number" id="moms" value="25" step="0.1" style="width:64px;">
+        <span style="font-size:13px;color:var(--text-secondary);">%</span>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <input type="checkbox" id="chk-agavgift" checked>
+        <label for="chk-agavgift" style="font-size:14px;">Arbetsgivaravgift</label>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <input type="number" id="agavgift" value="31.42" step="0.01" style="width:64px;">
+        <span style="font-size:13px;color:var(--text-secondary);">%</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
+    <div style="background:var(--surface-1);border-radius:var(--radius);padding:1rem;">
+      <p style="font-size:13px;color:var(--text-secondary);margin:0 0 4px;">Kundpris exkl. moms</p>
+      <p style="font-size:20px;font-weight:500;margin:0;" id="out-kundpris-ex">–</p>
+    </div>
+    <div style="background:var(--surface-1);border-radius:var(--radius);padding:1rem;">
+      <p style="font-size:13px;color:var(--text-secondary);margin:0 0 4px;">Total lärarkostnad</p>
+      <p style="font-size:20px;font-weight:500;margin:0;" id="out-kostnad">–</p>
+    </div>
+    <div style="background:var(--bg-success);border-radius:var(--radius);padding:1rem;" id="card-marginal">
+      <p style="font-size:13px;color:var(--text-success);margin:0 0 4px;">Marginal per timme</p>
+      <p style="font-size:20px;font-weight:500;margin:0;color:var(--text-success);" id="out-marginal">–</p>
+    </div>
+    <div style="background:var(--bg-success);border-radius:var(--radius);padding:1rem;" id="card-marginal-pct">
+      <p style="font-size:13px;color:var(--text-success);margin:0 0 4px;">Marginal i procent</p>
+      <p style="font-size:20px;font-weight:500;margin:0;color:var(--text-success);" id="out-marginal-pct">–</p>
+    </div>
+  </div>
+
+  <p style="font-size:12px;color:var(--text-muted);margin:0;">Beräkningen ger en fingervisning, inte en fullständig ekonomisk kalkyl. Ytterligare kostnader (administration, marknadsföring, försäkringar m.m.) ingår inte.</p>
+</div>
+</div>
+
+<script>
+function num(id){ return parseFloat(document.getElementById(id).value) || 0; }
+function fmt(n){ return new Intl.NumberFormat('sv-SE',{maximumFractionDigits:1}).format(n); }
+
+function calc(){
+  const kundpris = num('kundpris');
+  const timlonMedSemester = num('timlon');
+  const momsPct = num('moms');
+  const semesterPct = num('semester');
+  const agPct = num('agavgift');
+
+  const momsOn = document.getElementById('chk-moms').checked;
+  const semesterOn = document.getElementById('chk-semester').checked;
+  const agOn = document.getElementById('chk-agavgift').checked;
+
+  document.getElementById('moms').disabled = !momsOn;
+  document.getElementById('semester').disabled = !semesterOn;
+  document.getElementById('agavgift').disabled = !agOn;
+
+  const kundprisEx = momsOn ? kundpris / (1 + momsPct/100) : kundpris;
+
+  // Timlönen som skrivs in inkluderar redan semesterersättning.
+  // Grundlönen (utan semesterersättning) räknas ut bakvägen.
+  const grundlon = semesterOn ? timlonMedSemester / (1 + semesterPct/100) : timlonMedSemester;
+
+  const agAvgift = agOn ? timlonMedSemester * (agPct/100) : 0;
+  const totalKostnad = timlonMedSemester + agAvgift;
+
+  const marginal = kundprisEx - totalKostnad;
+  const marginalPct = kundprisEx > 0 ? (marginal / kundprisEx) * 100 : 0;
+
+  document.getElementById('out-grundlon').textContent = fmt(grundlon) + ' kr';
+  document.getElementById('out-kundpris-ex').textContent = fmt(kundprisEx) + ' kr';
+  document.getElementById('out-kostnad').textContent = fmt(totalKostnad) + ' kr';
+  document.getElementById('out-marginal').textContent = fmt(marginal) + ' kr';
+  document.getElementById('out-marginal-pct').textContent = fmt(marginalPct) + ' %';
+
+  const marginalCard = document.getElementById('card-marginal');
+  const marginalPctCard = document.getElementById('card-marginal-pct');
+  const marginalLabel = marginalCard.querySelector('p');
+  const marginalPctLabel = marginalPctCard.querySelector('p');
+  if(marginal < 0){
+    marginalCard.style.background = 'var(--bg-danger)';
+    marginalPctCard.style.background = 'var(--bg-danger)';
+    document.getElementById('out-marginal').style.color = 'var(--text-danger)';
+    document.getElementById('out-marginal-pct').style.color = 'var(--text-danger)';
+    marginalLabel.style.color = 'var(--text-danger)';
+    marginalPctLabel.style.color = 'var(--text-danger)';
+  } else {
+    marginalCard.style.background = 'var(--bg-success)';
+    marginalPctCard.style.background = 'var(--bg-success)';
+    document.getElementById('out-marginal').style.color = 'var(--text-success)';
+    document.getElementById('out-marginal-pct').style.color = 'var(--text-success)';
+    marginalLabel.style.color = 'var(--text-success)';
+    marginalPctLabel.style.color = 'var(--text-success)';
+  }
+}
+
+['kundpris','timlon','moms','semester','agavgift'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', calc);
+});
+['chk-moms','chk-semester','chk-agavgift'].forEach(id=>{
+  document.getElementById(id).addEventListener('change', calc);
+});
+
+calc();
+</script>
+</body>
+</html>
